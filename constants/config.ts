@@ -19,6 +19,7 @@ export const TICKET_ONLY_ROUTES = [
   '/dashboard/DistanceProgressIndicator',
   '/dashboard/CommunicationMetrics',
   '/dashboard/ShipsTracker',
+  '/dashboard/WeeklyScheduleSnapshot',
 ] as const;
 
 export const isTicketOnlyRoute = (route: string) =>

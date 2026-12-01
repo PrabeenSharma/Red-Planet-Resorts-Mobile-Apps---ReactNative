@@ -2,7 +2,7 @@
   "expo": {
     "name": "Red Planet Resorts",
     "slug": "red-planet-resorts",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "redplanetresorts",
@@ -44,6 +44,7 @@
 
     "plugins": [
       "expo-router",
+      "./plugins/withOptionalHardwareFeatures",
 
       [
         "expo-splash-screen",

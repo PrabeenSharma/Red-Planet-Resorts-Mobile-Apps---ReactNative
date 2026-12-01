@@ -12,7 +12,7 @@ import {
 
 import TicketRequired from '@/components/TicketRequired';
 import useMissionPage from '@/hooks/useMissionPage';
-import ButtonsGroup from '../../components/ButtonsGroup';
+import MissionControlHubFree from '../../components/MissionControlHubFree';
 import RocketWebView from '../../components/RocketProgress';
 import ShipsTracker from '../../components/ShipsTracker';
 
@@ -24,7 +24,7 @@ export default function MissionPage() {
     return (
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.mainContent}>
-          <ButtonsGroup />
+          <MissionControlHubFree />
           <TicketRequired feature="Ship Tracker" />
         </View>
       </ScrollView>
@@ -69,7 +69,7 @@ export default function MissionPage() {
   return (
     <ScrollView style={{ flex: 1 }}>
       <View style={styles.mainContent}>
-        <ButtonsGroup />
+        <MissionControlHubFree />
 
         <View style={styles.pageContent}>
           <LinearGradient
@@ -91,6 +91,8 @@ export default function MissionPage() {
               </LinearGradient>
 
               <Text style={styles.contentHeadingMain}>Your Location</Text>
+
+               {!isFreeUser && (
 
               <View style={{ marginBottom: 20 }}>
                 <RocketWebView
@@ -116,7 +118,12 @@ export default function MissionPage() {
                 />
               </View>
 
-              <ShipsTracker heading={heading} missions={missions} />
+                )}
+              
+
+                <ShipsTracker heading={heading} missions={missions} />
+
+              
             </View>
 
             <Image

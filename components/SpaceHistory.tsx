@@ -11,18 +11,18 @@ type SpaceHistoryEvent = {
 const SpaceHistory = () => {
   const [events, setEvents] = useState<SpaceHistoryEvent[]>([]);
 
-  useEffect(() => {
+ useEffect(() => {
   const today = new Date();
 
   const todayMonth = today.getMonth();
   const todayDate = today.getDate();
 
   console.log('Device Date:', today.toString());
+  console.log('Today Month:', todayMonth);
+  console.log('Today Date:', todayDate);
 
-  fetch(
-    'https://trip.redplanetresorts.com/wp-json/rpr/v1/space-history'
-  )
-    .then(res => {
+  fetch('https://trip.redplanetresorts.com/wp-json/rpr/v1/space-history')
+    .then((res) => {
       console.log('API Status:', res.status);
 
       if (!res.ok) {
@@ -34,32 +34,48 @@ const SpaceHistory = () => {
     .then((data: SpaceHistoryEvent[]) => {
       console.log('Total Events:', data.length);
 
-      const todaysEvents = data.filter((event: SpaceHistoryEvent) => {
+      const todaysEvents = data.filter((event) => {
         if (!event.date) return false;
 
+        // Extract month and date from API
         const match = event.date.match(
-          /^([A-Za-z]+)\s+(\d+),\s*(\d{4})$/
+          /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/
         );
 
-        if (!match) return false;
+        if (!match) {
+          console.log('Invalid Date Format:', event.date);
+          return false;
+        }
 
-        const eventMonth = new Date(
-          `${match[1]} 1, 2000`
-        ).getMonth();
-
+        const monthName = match[1];
         const eventDate = parseInt(match[2], 10);
 
-        return (
-          eventMonth === todayMonth &&
-          eventDate === todayDate
+        const months = [
+          'January', 'February', 'March', 'April',
+          'May', 'June', 'July', 'August',
+          'September', 'October', 'November', 'December'
+        ];
+
+        const eventMonth = months.findIndex(
+          month => month.toLowerCase() === monthName.toLowerCase()
         );
+
+        const isMatch =
+          eventMonth === todayMonth &&
+          eventDate === todayDate;
+
+        if (isMatch) {
+          console.log('Matched Event:', event);
+        }
+
+        return isMatch;
       });
 
       console.log('Matched Events:', todaysEvents);
 
       setEvents(todaysEvents);
     })
-    .catch(err => {
+    .catch((err) => {
       console.log('Space History Error:', err);
     });
 }, []);

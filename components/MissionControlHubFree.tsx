@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ColorValue, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import useTicketAccess from '@/hooks/useTicketAccess';
 
@@ -37,7 +37,7 @@ export default function MissionControlHubFree() {
 
   const isActive = (route: string) => pathname === route;
 
-  const getColors = (route: string) =>
+  const getColors = (route: string): readonly [ColorValue, ColorValue, ...ColorValue[]] =>
     isActive(route)
       ? ['rgba(12, 32, 70, 1)', 'rgba(0, 79, 153, 1)'] 
       : [
@@ -60,11 +60,7 @@ export default function MissionControlHubFree() {
                   accessibilityState={{ disabled: isLocked('/dashboard/DistanceProgressIndicator') }}
                   onPress={() => router.push('/dashboard/DistanceProgressIndicator')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/DistanceProgressIndicator')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  
@@ -82,11 +78,7 @@ export default function MissionControlHubFree() {
                   ]}
                   onPress={() => router.push('/dashboard/EnvironmentalData')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/EnvironmentalData')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  
@@ -109,11 +101,7 @@ export default function MissionControlHubFree() {
                   accessibilityState={{ disabled: isLocked('/dashboard/CommunicationMetrics') }}
                   onPress={() => router.push('/dashboard/CommunicationMetrics')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/CommunicationMetrics')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  
@@ -134,11 +122,7 @@ export default function MissionControlHubFree() {
                   accessibilityState={{ disabled: isLocked('/dashboard/ShipsTracker') }}
                   onPress={() => router.push('/dashboard/ShipsTracker')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/ShipsTracker')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  
@@ -152,27 +136,31 @@ export default function MissionControlHubFree() {
           </View>
 
           <View style={styles.row}>
+
+                    
             <View style={styles.box}>
               <Pressable style={({ pressed }) => [
                     styles.linkStyle,
-                    pressed && styles.pressed
+                    pressed && styles.pressed,
+                    isLocked('/dashboard/WeeklyScheduleSnapshot') && styles.locked,
                   ]}
+                  disabled={isLocked('/dashboard/WeeklyScheduleSnapshot')}
+                  accessibilityState={{ disabled: isLocked('/dashboard/WeeklyScheduleSnapshot') }}
                   onPress={() => router.push('/dashboard/WeeklyScheduleSnapshot')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/WeeklyScheduleSnapshot')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  
                     style={styles.anchorBox}
                   >
+                  {isLocked('/dashboard/WeeklyScheduleSnapshot')}
                   <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 10, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>Weekly Schedule{'\n'}Snapshot</Text>
                 </LinearGradient>
               </Pressable>
             </View>
+
+            
             <View style={styles.box}>
               <Pressable style={({ pressed }) => [
                     styles.linkStyle,
@@ -180,11 +168,7 @@ export default function MissionControlHubFree() {
                   ]}
                   onPress={() => router.push('/dashboard/SolarData')}>
                   <LinearGradient
-                    colors={[
-                      'rgba(24,58,86,0.2)',
-                      'rgba(63,125,139,0.2)',
-                      'rgba(24,58,86,0.2)',
-                    ]}
+                    colors={getColors('/dashboard/SolarData')}
                     locations={[0.03, 0.51, 0.99]}
                     start={{ x: 0, y: 0 }}  
                     end={{ x: 1, y: 0 }}  

@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 
-import ButtonsGroup from '../../components/ButtonsGroup';
+import MissionControlHubFree from '../../components/MissionControlHubFree';
 
 import TicketRequired from '@/components/TicketRequired';
 import useMissionPage from '@/hooks/useMissionPage';
@@ -26,7 +26,7 @@ export default function MissionPage() {
     return (
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.mainContent}>
-          <ButtonsGroup />
+          <MissionControlHubFree />
           <TicketRequired feature="Distance & Progress Indicators" />
         </View>
       </ScrollView>
@@ -41,7 +41,7 @@ export default function MissionPage() {
     
     <ScrollView style={{ flex: 1 }}>
           <View style={styles.mainContent}>
-            <ButtonsGroup/>
+            <MissionControlHubFree/>
             <View style={styles.pageContent}>
               <LinearGradient
                   colors={[

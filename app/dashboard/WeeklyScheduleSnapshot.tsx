@@ -17,7 +17,7 @@ import {
 import { WebView } from 'react-native-webview';
 
 
-import ButtonsGroup from '../../components/ButtonsGroup';
+import MissionControlHubFree from '../../components/MissionControlHubFree';
 
 import useMissionPage from '@/hooks/useMissionPage';
 
@@ -57,7 +57,7 @@ const calendarUrl = match?.[1] || '';
     <>
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.mainContent}>
-          <ButtonsGroup />
+          <MissionControlHubFree />
 
           <View style={styles.pageContent}>
             <LinearGradient

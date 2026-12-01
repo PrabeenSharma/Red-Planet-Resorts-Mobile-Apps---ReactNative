@@ -209,14 +209,14 @@ if (loading) {
                   style={styles.anchorBoxPassport}
                 >
                 <View style={styles.passportBtn}>
-                  <View>
+                  <View style={{ width:26, flexShrink:0, }}>
                     <Image
                         source={require('../../assets/images/passport-icon.png')}
                         style={{ width: 26, height: 29 }}
                         resizeMode="contain"
                       />
                   </View>
-                  <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 13, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>MARS ENTRY AND CLEARANCE OFFICE REGISTRY</Text>
+                  <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 13, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>MARS ENTRY AND CLEARANCE {'\n'}OFFICE REGISTRY</Text>
                 </View>
               </LinearGradient>
             </Pressable>
@@ -301,14 +301,14 @@ if (loading) {
                   style={styles.anchorBoxPassport}
                 >
                 <View style={styles.passportBtn}>
-                  <View>
+                  <View style={{ width:26, flexShrink:0, }}>
                     <Image
                         source={require('../../assets/images/passport-icon.png')}
                         style={{ width: 26, height: 29 }}
                         resizeMode="contain"
                       />
                   </View>
-                  <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 13, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>MARS ENTRY AND CLEARANCE OFFICE REGISTRY</Text>
+                  <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 13, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>MARS ENTRY AND CLEARANCE{'\n'} OFFICE REGISTRY</Text>
                 </View>
               </LinearGradient>
             </Pressable>
@@ -891,7 +891,7 @@ resupplyBtnText: {
   textTransform: 'uppercase',
 },
 CaptainLogBtn:{ alignItems:'center', gap:14, flexDirection:'row' , height:67,},
-passportBtn:{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:10, height:36, marginBottom:5, paddingHorizontal:20, fontSize:14, },
+passportBtn:{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:10, height:36, marginBottom:5, paddingHorizontal:15, fontSize:14, },
 imagelinkStyle:{ backgroundColor:'rgba(217,217,217, 0.12)', paddingVertical:17, paddingHorizontal:17, borderRadius:10, alignItems:'center', justifyContent:'center', width:'100%',},
 
 

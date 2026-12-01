@@ -423,7 +423,7 @@ export default function Header() {
 
 const commissionYourRover = async () => {
       await saveFreeAccess(true);
-      router.replace('/#');
+      router.replace('https://redplanetresorts.com/pages/commission-your-rover');
     };
     
 

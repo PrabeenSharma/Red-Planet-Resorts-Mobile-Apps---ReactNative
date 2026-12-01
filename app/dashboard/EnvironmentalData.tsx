@@ -11,7 +11,7 @@ import {
 import EarthWeather from '../../components/EarthTemperature';
 import MarsWeather from '../../components/MarsTemperature';
 
-import ButtonsGroup from '../../components/ButtonsGroup';
+import MissionControlHubFree from '../../components/MissionControlHubFree';
 
 import useMissionPage from '@/hooks/useMissionPage';
 
@@ -27,7 +27,7 @@ export default function MissionPage() {
     
     <ScrollView style={{ flex: 1 }}>
           <View style={styles.mainContent}>
-            <ButtonsGroup/>
+            <MissionControlHubFree/>
             <View style={styles.pageContent}>
               <LinearGradient
                   colors={[

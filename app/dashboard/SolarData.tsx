@@ -11,7 +11,7 @@ import {
   View
 } from 'react-native';
 
-import ButtonsGroup from '../../components/ButtonsGroup';
+import MissionControlHubFree from '../../components/MissionControlHubFree';
 
 import useMissionPage from '@/hooks/useMissionPage';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export default function MissionPage() {
     
     <ScrollView style={{ flex: 1 }}>
           <View style={styles.mainContent}>
-            <ButtonsGroup/>
+            <MissionControlHubFree/>
             <View style={styles.pageContent}>
               <LinearGradient
                   colors={[
