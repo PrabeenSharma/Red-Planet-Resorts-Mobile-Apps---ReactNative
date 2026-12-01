@@ -18,7 +18,6 @@ export const BUY_TICKET_URL = 'https://redplanetresorts.com/pages/plan-your-trip
 export const TICKET_ONLY_ROUTES = [
   '/dashboard/DistanceProgressIndicator',
   '/dashboard/CommunicationMetrics',
-  '/dashboard/ShipsTracker',
   '/dashboard/WeeklyScheduleSnapshot',
 ] as const;
 

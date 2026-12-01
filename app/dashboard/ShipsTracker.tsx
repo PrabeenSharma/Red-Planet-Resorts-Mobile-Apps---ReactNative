@@ -10,7 +10,6 @@ import {
   View,
 } from 'react-native';
 
-import TicketRequired from '@/components/TicketRequired';
 import useMissionPage from '@/hooks/useMissionPage';
 import MissionControlHubFree from '../../components/MissionControlHubFree';
 import RocketWebView from '../../components/RocketProgress';
@@ -25,7 +24,7 @@ export default function MissionPage() {
       <ScrollView style={{ flex: 1 }}>
         <View style={styles.mainContent}>
           <MissionControlHubFree />
-          <TicketRequired feature="Ship Tracker" />
+          <ShipsTracker />
         </View>
       </ScrollView>
     );
@@ -66,11 +65,15 @@ export default function MissionPage() {
     );
   }
 
+  
   return (
     <ScrollView style={{ flex: 1 }}>
       <View style={styles.mainContent}>
         <MissionControlHubFree />
+        
+        
 
+       
         <View style={styles.pageContent}>
           <LinearGradient
             colors={['#071737', '#0C285D', '#0C285D', '#071737']}
@@ -92,7 +95,7 @@ export default function MissionPage() {
 
               <Text style={styles.contentHeadingMain}>Your Location</Text>
 
-               {!isFreeUser && (
+              
 
               <View style={{ marginBottom: 20 }}>
                 <RocketWebView
@@ -118,10 +121,12 @@ export default function MissionPage() {
                 />
               </View>
 
-                )}
               
+                   <ShipsTracker />
 
-                <ShipsTracker heading={heading} missions={missions} />
+             
+
+           
 
               
             </View>

@@ -116,10 +116,7 @@ export default function MissionControlHubFree() {
               <Pressable style={({ pressed }) => [
                     styles.linkStyle,
                     pressed && styles.pressed,
-                    isLocked('/dashboard/ShipsTracker') && styles.locked,
                   ]}
-                  disabled={isLocked('/dashboard/ShipsTracker')}
-                  accessibilityState={{ disabled: isLocked('/dashboard/ShipsTracker') }}
                   onPress={() => router.push('/dashboard/ShipsTracker')}>
                   <LinearGradient
                     colors={getColors('/dashboard/ShipsTracker')}
@@ -128,7 +125,6 @@ export default function MissionControlHubFree() {
                     end={{ x: 1, y: 0 }}  
                     style={styles.anchorBox}
                   >
-                  {isLocked('/dashboard/ShipsTracker')}
                   <Text style={{ color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 10, fontWeight: '400', textTransform: 'uppercase', marginBottom:0, textAlign: 'center' }}>Ship{'\n'}Tracker</Text>
                 </LinearGradient>
               </Pressable>

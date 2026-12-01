@@ -20,6 +20,18 @@ type ProductData = {
   product_description: string;
   product_image: string;
   product_url: string;
+
+
+  product_title_2: string;
+  product_sub_title_2: string;
+  product_price_2: string;
+  product_description_2: string;
+  product_image_2: string;
+  product_url_2: string;
+
+
+
+
 };
 
 export default function TravelerMarketplace() {
@@ -57,6 +69,18 @@ export default function TravelerMarketplace() {
           ),
           product_image: options.product_image || '',
           product_url: options.product_url || '',
+
+
+          product_title_2: options.product_title_2 || '',
+          product_sub_title_2: options.product_sub_title_2 || '',
+          product_price_2: options.product_price_2 || '',
+          product_description_2: decodeHtml(
+            options.product_description_2 || ''
+          ),
+          product_image_2: options.product_image_2 || '',
+          product_url_2: options.product_url_2 || '',
+
+          
         });
       }
     } catch (error) {
@@ -75,6 +99,18 @@ export default function TravelerMarketplace() {
       console.log('Unable to open product:', error);
     }
   };
+
+ const openProduct_2 = async () => {
+    if (!product?.product_url_2) return;
+
+    try {
+      await Linking.openURL(product.product_url_2);
+    } catch (error) {
+      console.log('Unable to open product:', error);
+    }
+  };
+
+
 
   if (loading) {
     return (
@@ -145,6 +181,48 @@ export default function TravelerMarketplace() {
         </View>
       </View>
 
+
+      <View style={styles.card}>
+        {product.product_image_2 ? (
+          <Image
+            source={{ uri: product.product_image_2 }}
+            style={styles.productImage}
+            resizeMode="cover"
+          />
+        ) : null}
+
+        <View style={styles.productContent}>
+          <Text style={styles.productName}>
+            {product.product_title_2}
+          </Text>
+          <Text style={styles.productSubTitle}>
+            {product.product_sub_title_2}
+          </Text>
+          
+
+        
+            <TouchableOpacity onPress={openProduct_2}>
+              <LinearGradient
+                colors={['#0C2046', '#004F99']}
+                locations={[0.1624, 0.816]}
+                start={{ x: 0.85, y: 0.15 }}
+                end={{ x: 0.15, y: 0.85 }}
+                style={styles.optionGradient}
+              >
+                <Text style={styles.optionText}>
+                  buy now
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+
+        </View>
+      </View>
+
+
+
+
+
         </LinearGradient>
 
         </View>
@@ -155,8 +233,8 @@ export default function TravelerMarketplace() {
 
 const styles = StyleSheet.create({
 
-  optionGradient: { height: 55,  borderRadius: 6, justifyContent: 'center', alignItems: 'center', paddingHorizontal:15,},
-  optionText: {  fontFamily: 'Audiowide_400Regular',  fontSize: 16,  textTransform: 'uppercase',  color: '#fff',},
+  optionGradient: { height: 40,  borderRadius: 6, justifyContent: 'center', alignItems: 'center', paddingHorizontal:15,},
+  optionText: {  fontFamily: 'Audiowide_400Regular',  fontSize: 12,  textTransform: 'uppercase',  color: '#fff',},
 
 
   container: {
@@ -190,21 +268,21 @@ const styles = StyleSheet.create({
     fontSize: 27,
   },
   card: {
-    
+    width:'50%',
   },
   productImage: {
     width: '100%',
-    height: 320,
+    height: 180,
     backgroundColor: '#1B2530',
     marginBottom:20,
     borderRadius:10,
   },
   productContent: {
-    paddingTop: 17,
+    paddingTop: 0,
   },
   productName: {
     color: '#16D1E6',
-    fontSize: 21,
+    fontSize: 15,
     marginBottom: 15,
     fontFamily: 'Audiowide_400Regular',
     textTransform:'uppercase',
@@ -236,7 +314,7 @@ const styles = StyleSheet.create({
   buyButton: {
     backgroundColor: '#D4A63A',
     borderRadius: 8,
-    paddingVertical: 14,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -244,7 +322,7 @@ const styles = StyleSheet.create({
   },
   buyButtonText: {
     color: '#101820',
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 1,
   },
@@ -253,5 +331,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     marginLeft: 10,
   },
-    historyBox:{ borderStyle:'solid', borderWidth:1, borderColor:'rgba(101, 129, 135, 0.6)', borderRadius:10, paddingVertical:20, paddingHorizontal:20,},
+    historyBox:{ borderStyle:'solid', borderWidth:1, borderColor:'rgba(101, 129, 135, 0.6)', borderRadius:10, paddingVertical:20, paddingHorizontal:20, display:'flex', flexDirection:'row', justifyContent:'center', alignItems:'flex-start', marginBottom:20, gap:15,},
 });

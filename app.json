@@ -30,6 +30,7 @@
       },
 
       "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
       "package": "com.redplanetresorts.redplanetresorts",
 
       "permissions": [
