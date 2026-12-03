@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
     padding: 20,
-    paddingBottom: 100,
+    paddingBottom: 200,
   },
 
   formContainer: {

@@ -160,9 +160,9 @@ if (loading) {
                     pressed && styles.pressed,
                     isLocked('#') && styles.locked,
                   ]}
-                  disabled={isLocked('/dashboard/ShipsTracker')}
-                  accessibilityState={{ disabled: isLocked('/dashboard/ShipsTracker') }}
-                  onPress={() => router.push('/dashboard/ShipsTracker')}>
+                  disabled={isLocked('/dashboard/DistanceProgressIndicator')}
+                  accessibilityState={{ disabled: isLocked('/dashboard/DistanceProgressIndicator') }}
+                  onPress={() => router.push('/dashboard/DistanceProgressIndicator')}>
                   <LinearGradient
                     colors={[
                       '#0C2046',
@@ -173,7 +173,7 @@ if (loading) {
                     end={{ x: 1, y: 0 }}  
                     style={styles.anchorBoxCaptainLog}
                   >
-                  {isLocked('/dashboard/ShipsTracker')}
+                  {isLocked('/dashboard/DistanceProgressIndicator')}
 
                     <View style={styles.CaptainLogBtn}> 
                       <Image
@@ -897,7 +897,7 @@ imagelinkStyle:{ backgroundColor:'rgba(217,217,217, 0.12)', paddingVertical:17, 
 
 
 registryModal: {
-  width: '100%',
+  width: '85%',
   maxWidth: 400,
   backgroundColor: '#0C2046',
   borderWidth: 1,

@@ -2,10 +2,12 @@ import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 
 import {
-  ImageBackground,
+  Animated,
+  Easing,
   View
 } from 'react-native';
 
+import { useEffect, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 
@@ -36,11 +38,41 @@ const MyTheme = {
   },
 };
 
+const bgScale = useRef(new Animated.Value(1)).current;
+
+useEffect(() => {
+  const animation = Animated.loop(
+    Animated.sequence([
+      Animated.timing(bgScale, {
+        toValue: 1.20,
+        duration: 10000,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }),
+
+      Animated.timing(bgScale, {
+        toValue: 1,
+        duration: 10000,
+        easing: Easing.inOut(Easing.ease),
+        useNativeDriver: true,
+      }),
+    ])
+  );
+
+  animation.start();
+
+  return () => {
+    animation.stop();
+  };
+}, [bgScale]);
+
 export default function RootLayout() {
 
   const [fontsLoaded] = useFonts({
     Audiowide_400Regular,
   });
+
+
 
   return (
     <SafeAreaView
@@ -52,38 +84,29 @@ export default function RootLayout() {
 
       <ThemeProvider value={MyTheme}>
 
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: '#000',
-          }}
-        >
+        <View style={{ flex: 1, overflow: 'hidden' }}>
 
-          <ImageBackground
-            source={require('../assets/images/mainBg.png')}
-            style={{
-              flex: 1,
-              width: '100%',
-              height: '100%',
-            }}
-            resizeMode="cover"
-            imageStyle={{
-              alignSelf: 'flex-end',
-            }}
-          >
+  <Animated.Image
+    source={require('../assets/images/mainBg.png')}
+    resizeMode="cover"
+    style={{
+      position: 'absolute',
+      width: '100%',
+      height: '100%',
+      transform: [{ scale: bgScale }],
+    }}
+  />
 
-            <Header />
+  <Header />
 
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                animation: 'fade',
-              }}
-            />
+  <Stack
+    screenOptions={{
+      headerShown: false,
+      animation: 'fade',
+    }}
+  />
 
-          </ImageBackground>
-
-        </View>
+</View>
 
       </ThemeProvider>
 
