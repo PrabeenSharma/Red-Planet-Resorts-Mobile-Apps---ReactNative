@@ -64,7 +64,7 @@ export default function GoldButton({
         ]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'gold' ? '#000' : '#fff'} />
+          <ActivityIndicator color={variant === 'transparent' ? '#000' : '#fff'} />
         ) : (
           <Text style={[styles.text, variant === 'blue' && styles.textBlue]}>
             {title}

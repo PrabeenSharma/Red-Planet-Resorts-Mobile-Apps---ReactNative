@@ -1,7 +1,13 @@
 
-import { Platform } from 'react-native';
+import {
+  GOOGLE_SCRIPT_URL,
+  WP_BASE_URL,
+  WP_REGISTER_URL,
+} from '@/constants/config';
 
-import { GOOGLE_SCRIPT_URL, WP_REGISTER_URL } from '@/constants/config';
+// --------------------------------------------------
+// TYPES
+// --------------------------------------------------
 
 export type RegistrationPayload = {
   firstName: string;
@@ -16,98 +22,244 @@ export type RegistrationPayload = {
   discordUsername: string;
 };
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export type EmailCheckResponse = {
+  success: boolean;
+  exists: boolean;
+  registered: boolean;
+  message?: string;
+};
 
-const REQUEST_TIMEOUT_MS = 20000;
+type ApiResponse = {
+  success?: boolean;
+  exists?: boolean;
+  registered?: boolean;
+  is_registered?: boolean;
+  message?: string;
+  data?: any;
+  [key: string]: any;
+};
 
-// Common API request handler
+// --------------------------------------------------
+// CONSTANTS
+// --------------------------------------------------
+
+export const EMAIL_REGEX =
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const REQUEST_TIMEOUT = 20000;
+
+const CHECK_EMAIL_URL =
+  `${WP_BASE_URL}/wp-json/custom/v1/check-registration`;
+
+const ACCOUNT_UPDATE_URL =
+  `${WP_BASE_URL}/wp-json/custom/v1/account-update`;
+
+// --------------------------------------------------
+// COMMON API REQUEST
+// --------------------------------------------------
+
 async function fetchJson(
   url: string,
-  init?: RequestInit
-): Promise<any> {
+  options: RequestInit = {}
+): Promise<ApiResponse> {
+
   const controller = new AbortController();
 
-  const timer = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS
-  );
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT);
 
   try {
-    const res = await fetch(url, {
-      ...init,
+
+    const response = await fetch(url, {
+      ...options,
       signal: controller.signal,
     });
 
-    const text = await res.text();
+    const responseText = await response.text();
 
-    let data: any = null;
+    let data: ApiResponse = {};
 
     try {
-      data = text ? JSON.parse(text) : null;
+      data = responseText
+        ? JSON.parse(responseText)
+        : {};
     } catch {
-      data = null;
+      throw new Error(
+        'Invalid server response. Please try again.'
+      );
     }
 
-    if (!res.ok) {
+    if (!response.ok) {
+
       throw new Error(
-        data?.message || `Request failed (${res.status})`
+        data?.message ||
+        `Server error (${response.status}). Please try again.`
       );
+
     }
 
     return data;
 
-  } catch (err: any) {
-    if (err?.name === 'AbortError') {
+  } catch (error: any) {
+
+    if (error?.name === 'AbortError') {
       throw new Error(
-        'Request timed out. Please check your connection.'
+        'Request timed out. Please check your internet connection.'
       );
     }
 
-    throw err;
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Unable to connect to the server. Please check your internet connection.'
+      );
+    }
+
+    throw error;
 
   } finally {
-    clearTimeout(timer);
+
+    clearTimeout(timeout);
+
   }
 }
 
+// --------------------------------------------------
+// VALIDATE NASA ID
+// --------------------------------------------------
 
-// NASA ID verification service
-function requireScriptUrl(): string {
+export async function validateNasaId(
+  nasaId: string
+): Promise<boolean> {
+
+  const normalizedId = nasaId
+    .trim()
+    .toUpperCase();
+
+  if (!normalizedId) {
+    return false;
+  }
+
   if (!GOOGLE_SCRIPT_URL) {
     throw new Error(
       'NASA ID verification service is not configured.'
     );
   }
 
-  return GOOGLE_SCRIPT_URL;
+  const url =
+    `${GOOGLE_SCRIPT_URL}?action=validateNasaId&nasaId=${encodeURIComponent(normalizedId)}`;
+
+  const data = await fetchJson(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return (
+    data?.success === true &&
+    (
+      data?.valid === true ||
+      data?.exists === true
+    )
+  );
 }
 
+// --------------------------------------------------
+// CHECK REGISTERED EMAIL
+// --------------------------------------------------
 
-export async function validateNasaId(
-  nasaId: string
-): Promise<boolean> {
+export async function checkRegisteredEmail(
+  email: string
+): Promise<EmailCheckResponse> {
 
-  const url =
-    `${requireScriptUrl()}?action=validateNasaId&nasaId=${encodeURIComponent(nasaId)}`;
+  const normalizedEmail = email
+    .trim()
+    .toLowerCase();
 
-  const data = await fetchJson(url);
+  if (!normalizedEmail) {
+    throw new Error('Email address is required.');
+  }
 
-  if (!data || data.success === false) {
+  if (!EMAIL_REGEX.test(normalizedEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+
+  const data = await fetchJson(CHECK_EMAIL_URL, {
+
+    method: 'POST',
+
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+
+    body: JSON.stringify({
+      email: normalizedEmail,
+    }),
+
+  });
+
+  if (data?.success !== true) {
     throw new Error(
-      data?.message || 'Unable to verify NASA ID.'
+      data?.message ||
+      'Unable to check registered email.'
     );
   }
 
-  return data.valid === true;
+  const responseData = data?.data || data;
+
+  const isRegistered =
+    responseData?.exists === true ||
+    responseData?.registered === true ||
+    responseData?.is_registered === true;
+
+  return {
+    success: true,
+    exists: isRegistered,
+    registered: isRegistered,
+    message: data?.message,
+  };
 }
 
+// --------------------------------------------------
+// SUBMIT REGISTRATION TO WORDPRESS
+// --------------------------------------------------
 
-// Submit registration ONLY to WordPress
-export async function submitToWordPress(
+async function submitToWordPress(
   payload: RegistrationPayload
-): Promise<void> {
+): Promise<ApiResponse> {
+
+  const body = {
+
+    first_name: payload.firstName.trim(),
+
+    last_name: payload.lastName.trim(),
+
+    call_sign: payload.callSign.trim(),
+
+    city: payload.city.trim(),
+
+    state: payload.state.trim(),
+
+    country: payload.country.trim(),
+
+    email: payload.email.trim().toLowerCase(),
+
+    nasa_id: payload.nasaId.trim().toUpperCase(),
+
+    instagram_handle: payload.instagramHandle
+      .trim()
+      .replace(/^@/, ''),
+
+    discord_username: payload.discordUsername.trim(),
+
+    platform: 'app',
+
+  };
 
   const data = await fetchJson(WP_REGISTER_URL, {
+
     method: 'POST',
 
     headers: {
@@ -115,82 +267,142 @@ export async function submitToWordPress(
       'Content-Type': 'application/json',
     },
 
-    body: JSON.stringify({
+    body: JSON.stringify(body),
 
-      first_name: payload.firstName,
-      last_name: payload.lastName,
-      call_sign: payload.callSign,
-
-      city: payload.city,
-      state: payload.state,
-      country: payload.country,
-
-      email: payload.email,
-      nasa_id: payload.nasaId,
-
-      instagram_handle: payload.instagramHandle,
-      discord_username: payload.discordUsername,
-
-      platform: Platform.OS,
-
-    }),
   });
 
-  if (!data?.success) {
+  if (data?.success !== true) {
+
     throw new Error(
-      data?.message || 'WordPress registration failed.'
+      data?.message ||
+      'Registration failed. Please try again.'
     );
+
   }
+
+  return data;
 }
 
+// --------------------------------------------------
+// MAIN REGISTRATION FUNCTION
+// --------------------------------------------------
 
-// Main registration function
-// Currently WordPress only.
-// Google Sheets can be added here in the future.
 export async function submitRegistration(
   payload: RegistrationPayload
-): Promise<void> {
+): Promise<ApiResponse> {
 
-  await submitToWordPress(payload);
+  const normalizedPayload: RegistrationPayload = {
 
+    ...payload,
+
+    firstName: payload.firstName.trim(),
+
+    lastName: payload.lastName.trim(),
+
+    callSign: payload.callSign.trim(),
+
+    city: payload.city.trim(),
+
+    state: payload.state.trim(),
+
+    country: payload.country.trim(),
+
+    email: payload.email.trim().toLowerCase(),
+
+    nasaId: payload.nasaId.trim().toUpperCase(),
+
+    instagramHandle: payload.instagramHandle
+      .trim()
+      .replace(/^@/, ''),
+
+    discordUsername: payload.discordUsername.trim(),
+
+  };
+
+  // Validate email
+  if (!EMAIL_REGEX.test(normalizedPayload.email)) {
+    throw new Error('Please enter a valid email address.');
+  }
+
+  // STEP 1: Check existing registration
+  const emailCheck = await checkRegisteredEmail(
+    normalizedPayload.email
+  );
+
+  // STEP 2: Stop duplicate registration
+  if (emailCheck.exists || emailCheck.registered) {
+
+    throw new Error(
+      'This email is already registered. Please login with your existing account.'
+    );
+
+  }
+
+  // STEP 3: Submit to WordPress
+  const result = await submitToWordPress(
+    normalizedPayload
+  );
+
+  return result;
 }
 
+// --------------------------------------------------
+// UPDATE EXISTING ACCOUNT
+// --------------------------------------------------
 
-// Update an existing WordPress registration using the previous saved identity
-// values, then persist the edited profile on the device.
 export async function updateRegistration(
-  identity: {
-    currentEmail: string;
-    currentCallSign: string;
-    currentNasaId: string;
-  },
   payload: RegistrationPayload
-): Promise<void> {
-  const data = await fetchJson(`${WP_REGISTER_URL.replace(/\/register-user\/?$/, '')}/account-update`, {
+): Promise<ApiResponse> {
+
+  const body = {
+
+    first_name: payload.firstName.trim(),
+
+    last_name: payload.lastName.trim(),
+
+    call_sign: payload.callSign.trim(),
+
+    city: payload.city.trim(),
+
+    state: payload.state.trim(),
+
+    country: payload.country.trim(),
+
+    email: payload.email.trim().toLowerCase(),
+
+    nasa_id: payload.nasaId.trim().toUpperCase(),
+
+    instagram_handle: payload.instagramHandle
+      .trim()
+      .replace(/^@/, ''),
+
+    discord_username: payload.discordUsername.trim(),
+
+    platform: 'app',
+
+  };
+
+  const data = await fetchJson(ACCOUNT_UPDATE_URL, {
+
     method: 'POST',
+
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      current_email: identity.currentEmail,
-      current_call_sign: identity.currentCallSign,
-      current_nasa_id: identity.currentNasaId,
-      first_name: payload.firstName,
-      last_name: payload.lastName,
-      call_sign: payload.callSign,
-      city: payload.city,
-      state: payload.state,
-      country: payload.country,
-      email: payload.email,
-      nasa_id: payload.nasaId,
-      instagram_handle: payload.instagramHandle,
-      discord_username: payload.discordUsername,
-      platform: Platform.OS,
-    }),
+
+    body: JSON.stringify(body),
+
   });
 
-  if (!data?.success) {
-    throw new Error(data?.message || 'WordPress account update failed.');
+  if (data?.success !== true) {
+
+    throw new Error(
+      data?.message ||
+      'Unable to update your account.'
+    );
+
   }
+
+  return data;
 }

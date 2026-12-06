@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   title: {
     color: '#fff',
     fontFamily: 'Audiowide_400Regular',
-    fontSize: 26,
+    fontSize: 16,
     textAlign: 'center',
     marginBottom: 14,
   },

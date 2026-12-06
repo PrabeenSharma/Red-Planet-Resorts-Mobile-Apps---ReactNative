@@ -17,6 +17,7 @@ import {
 
 
 import {
+  checkRegisteredEmail,
   EMAIL_REGEX,
   RegistrationPayload,
   submitRegistration,
@@ -92,6 +93,7 @@ export default function RegisterScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+  const [emailAlreadyRegistered, setEmailAlreadyRegistered] = useState(false);
 
   const submittingRef = useRef(false);
 
@@ -135,6 +137,10 @@ export default function RegisterScreen() {
 
     if (status?.type === 'error') {
       setStatus(null);
+    }
+
+    if (field === 'email') {
+      setEmailAlreadyRegistered(false);
     }
   };
 
@@ -192,6 +198,26 @@ export default function RegisterScreen() {
     setStatus(null);
 
     try {
+
+      // Check whether this email is already registered.
+      // Expected API response: { success: true, exists: true/false }
+      const emailCheck = await checkRegisteredEmail(payload.email);
+
+      if (emailCheck?.exists === true) {
+        setEmailAlreadyRegistered(true);
+        setStatus({
+          type: 'error',
+          message:
+            'This email is already registered. Please login with your existing account.',
+        });
+        return;
+      }
+
+      if (emailCheck?.success === false) {
+        throw new Error(
+          emailCheck?.message || 'Unable to check this email address.'
+        );
+      }
 
       // Verify NASA ID only when provided
       if (payload.nasaId) {
@@ -535,6 +561,22 @@ export default function RegisterScreen() {
           </LinearGradient>
         </TouchableOpacity>
 
+
+
+
+<TouchableOpacity
+    activeOpacity={0.8}
+    onPress={() => router.push('/login')}
+    disabled={submitting || done}
+    style={styles.optionNo}
+  >
+    <Text style={styles.optionNoText}>
+      {emailAlreadyRegistered ? 'LOGIN WITH THIS EMAIL' : 'ALREADY REGISTERED? LOGIN'}
+    </Text>
+  </TouchableOpacity>
+
+
+
         </View>
 
       </ScrollView>
@@ -733,6 +775,23 @@ const styles = StyleSheet.create({
   },
   optionGradient: { height: 55,  borderRadius: 6, justifyContent: 'center', alignItems: 'center', paddingHorizontal:15, width:'100%', },
   optionText: {  fontFamily: 'Audiowide_400Regular',  fontSize: 16,  textTransform: 'uppercase',  color: '#fff',},
+
+   optionNoText: {
+    fontFamily: 'Audiowide_400Regular',
+    fontSize: 14,
+    textTransform: 'uppercase',
+    color: '#fff',
+  },
+
+    optionNo: {
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(126, 148, 181, 1)',
+    height: 55,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop:15,
+  },
 
 
 });
