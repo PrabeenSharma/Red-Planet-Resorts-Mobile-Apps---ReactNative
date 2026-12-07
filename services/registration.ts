@@ -350,58 +350,48 @@ export async function submitRegistration(
 // UPDATE EXISTING ACCOUNT
 // --------------------------------------------------
 
+
+export type CurrentIdentity = {
+  currentEmail: string;
+  currentCallSign: string;
+  currentNasaId: string;
+};
+
+
+
 export async function updateRegistration(
+  current: CurrentIdentity,
   payload: RegistrationPayload
 ): Promise<ApiResponse> {
-
   const body = {
+    current_email: (current?.currentEmail || '').trim().toLowerCase(),
+    current_call_sign: (current?.currentCallSign || '').trim(),
+    current_nasa_id: (current?.currentNasaId || '').trim().toUpperCase(),
 
-    first_name: payload.firstName.trim(),
-
-    last_name: payload.lastName.trim(),
-
-    call_sign: payload.callSign.trim(),
-
-    city: payload.city.trim(),
-
-    state: payload.state.trim(),
-
-    country: payload.country.trim(),
-
-    email: payload.email.trim().toLowerCase(),
-
-    nasa_id: payload.nasaId.trim().toUpperCase(),
-
-    instagram_handle: payload.instagramHandle
-      .trim()
-      .replace(/^@/, ''),
-
-    discord_username: payload.discordUsername.trim(),
-
+    first_name: (payload.firstName || '').trim(),
+    last_name: (payload.lastName || '').trim(),
+    call_sign: (payload.callSign || '').trim(),
+    city: (payload.city || '').trim(),
+    state: (payload.state || '').trim(),
+    country: (payload.country || '').trim(),
+    email: (payload.email || '').trim().toLowerCase(),
+    nasa_id: (payload.nasaId || '').trim().toUpperCase(),
+    instagram_handle: (payload.instagramHandle || '').trim().replace(/^@/, ''),
+    discord_username: (payload.discordUsername || '').trim(),
     platform: 'app',
-
   };
 
   const data = await fetchJson(ACCOUNT_UPDATE_URL, {
-
     method: 'POST',
-
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
     },
-
     body: JSON.stringify(body),
-
   });
 
   if (data?.success !== true) {
-
-    throw new Error(
-      data?.message ||
-      'Unable to update your account.'
-    );
-
+    throw new Error(data?.message || 'Unable to update your account.');
   }
 
   return data;

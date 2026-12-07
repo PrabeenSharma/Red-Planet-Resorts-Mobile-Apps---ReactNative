@@ -55,6 +55,8 @@ const EMPTY_VALUES: RegistrationPayload = {
   discordUsername: '',
 };
 
+
+
 export default function AccountUpdateScreen() {
   const router = useRouter();
   const [values, setValues] = useState<RegistrationPayload>(EMPTY_VALUES);
@@ -225,12 +227,12 @@ export default function AccountUpdateScreen() {
             error={errors.email} onChangeText={v => setField('email', v)}
             placeholder="jane@example.com" keyboardType="email-address"
             autoCapitalize="none" autoCorrect={false} returnKeyType="next"
-            onSubmitEditing={() => nasaRef.current?.focus()} editable={!submitting} />
+            onSubmitEditing={() => nasaRef.current?.focus()} editable={!submitting} readOnly />
           <FormField ref={nasaRef} label="NASA ID" value={values.nasaId}
             error={errors.nasaId} onChangeText={v => setField('nasaId', v)}
             placeholder="Located on your ticket" autoCapitalize="characters"
             autoCorrect={false} returnKeyType="next"
-            onSubmitEditing={() => instagramRef.current?.focus()} editable={!submitting} />
+            onSubmitEditing={() => instagramRef.current?.focus()} editable={!submitting} readOnly />
           <Text style={styles.hint}>Have a ticket already?{"\n"}Your NASA ID is printed on it!</Text>
           <FormField ref={instagramRef} label="Instagram Handle" value={values.instagramHandle}
             error={errors.instagramHandle} onChangeText={v => setField('instagramHandle', v)}
@@ -291,7 +293,7 @@ function FormField({ label, required, error, ref, style, ...inputProps }: FormFi
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20, paddingBottom:200, },
   formContainer: { width: '100%', maxWidth: 500 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   loadingText: { color: '#CCF6FF', marginTop: 12, fontFamily: 'Audiowide_400Regular', fontSize: 12 },
