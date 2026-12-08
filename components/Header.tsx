@@ -17,6 +17,7 @@ import {
 import * as Notifications from 'expo-notifications';
 import * as Updates from 'expo-updates';
 
+import passenger from '@/app/dashboard/passenger';
 import {
   clearAllScanData,
   getNotificationsEnabled,
@@ -521,6 +522,16 @@ const commissionYourRover = async () => {
             onPress={() => {}}
           >
 
+           
+
+            <TouchableOpacity
+              style={styles.menuItemScan}
+              onPress={passenger}
+              >
+              <Image
+                source={require('./../assets/images/scanIcon.png')}  style={{  width: 14,  height: 14, flexShrink: 0,  }} />
+              <Text style={styles.menuItemText}>Passenger  </Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.menuItemScan}

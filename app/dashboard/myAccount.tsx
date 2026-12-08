@@ -50,6 +50,14 @@ const router = useRouter();
     router.replace('/dashboard/commissionYourRover');
   };
 
+  const openPassenger = () => {
+    if (busy) return;
+    router.push({
+      pathname: '/dashboard/passenger',
+      params: slugParam ? { slug: slugParam } : {},
+    });
+  };
+
   const scanNewTicket = async () => {
     if (busy) return;
     setBusy(true);
@@ -64,6 +72,12 @@ const router = useRouter();
     <ScrollView style={{ flex: 1 }}>
           <View style={styles.mainContent}>
               <View style={styles.buttons}>
+                  <GoldButton
+                    testID="my-trip-details"
+                    title="My Trip Details"
+                    onPress={openPassenger}
+                    disabled={busy}
+                  />
                   <GoldButton
                     testID="update-account"
                     title="Update Account info"
