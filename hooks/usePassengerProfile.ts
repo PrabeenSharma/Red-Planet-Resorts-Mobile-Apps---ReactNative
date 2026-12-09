@@ -23,7 +23,8 @@ type State = {
  */
 export default function usePassengerProfile(
   slugParam?: string,
-  nasaIdOverride?: string
+  nasaIdOverride?: string,
+  enabled: boolean = true
 ) {
   const [state, setState] = useState<State>({
     loading: true,
@@ -37,6 +38,7 @@ export default function usePassengerProfile(
 
   useEffect(() => {
     let active = true;
+    if (!enabled) return;
 
     (async () => {
       setState((s) => ({ ...s, loading: true, error: null }));
@@ -49,7 +51,7 @@ export default function usePassengerProfile(
 
         const missionCode = await fetchMissionCodeBySlug(slug);
         const passengers = await fetchMissionPassengers(missionCode);
-        const passenger = nasaId ? findPassenger(passengers, nasaId) : null;
+        const passenger = findPassenger(passengers, nasaId, reg?.email);
 
         if (!active) return;
         setState({
@@ -72,7 +74,7 @@ export default function usePassengerProfile(
     return () => {
       active = false;
     };
-  }, [slugParam, nasaIdOverride, reloadKey]);
+  }, [slugParam, nasaIdOverride, enabled, reloadKey]);
 
   return { ...state, reload };
 }

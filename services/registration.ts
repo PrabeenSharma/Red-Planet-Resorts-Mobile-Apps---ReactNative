@@ -4,6 +4,7 @@ import {
   WP_BASE_URL,
   WP_REGISTER_URL,
 } from '@/constants/config';
+import { updatePassengerAccount } from '@/services/passengers';
 
 // --------------------------------------------------
 // TYPES
@@ -363,6 +364,24 @@ export async function updateRegistration(
   current: CurrentIdentity,
   payload: RegistrationPayload
 ): Promise<ApiResponse> {
+  // 1) Passenger table (Mission Passengers plugin) - the source of the login data.
+  const status = await updatePassengerAccount({
+    currentEmail: current?.currentEmail || '',
+    currentNasaId: current?.currentNasaId || '',
+    firstName: (payload.firstName || '').trim(),
+    lastName: (payload.lastName || '').trim(),
+    callSign: (payload.callSign || '').trim(),
+    city: (payload.city || '').trim(),
+    state: (payload.state || '').trim(),
+    country: (payload.country || '').trim(),
+    email: payload.email || '',
+    nasaId: payload.nasaId || '',
+    instagramHandle: (payload.instagramHandle || '').trim().replace(/^@/, ''),
+    discordUsername: (payload.discordUsername || '').trim(),
+  });
+  if (status === 'ok') return { success: true };
+
+  // 2) Not a passenger-table user: keep the existing registration update.
   const body = {
     current_email: (current?.currentEmail || '').trim().toLowerCase(),
     current_call_sign: (current?.currentCallSign || '').trim(),

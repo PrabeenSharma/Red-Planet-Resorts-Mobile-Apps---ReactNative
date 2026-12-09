@@ -13,7 +13,9 @@ import {
   View,
 } from 'react-native';
 
+import { findPassengerByEmail } from '@/services/passengers';
 import { checkRegisteredEmail } from '@/services/registration';
+import { saveRegistration } from '@/utils/storage';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -39,6 +41,38 @@ export default function LoginScreen() {
     setSuccess(false);
 
     try {
+      // 1) Passenger list (WordPress app API). Found -> log in and keep that
+      //    passenger's data as the user's data.
+      let passenger = null;
+      try {
+        passenger = await findPassengerByEmail(normalizedEmail);
+      } catch (e) {
+        console.log('Passenger lookup failed, using registration check', e);
+      }
+
+      if (passenger) {
+        await saveRegistration({
+          firstName: passenger.first_name || '',
+          lastName: passenger.last_name || '',
+          callSign: passenger.call_sign || '',
+          city: passenger.city || '',
+          state: passenger.state || '',
+          country: passenger.country || '',
+          email: normalizedEmail,
+          nasaId: (passenger.nasa_id || '').toUpperCase(),
+          instagramHandle: passenger.instagram_handle || '',
+          discordUsername: passenger.discord_username || '',
+          registeredAt: new Date().toISOString(),
+        });
+        setSuccess(true);
+        setMessage('Registration found! Redirecting...');
+        redirectTimer.current = setTimeout(() => {
+          router.replace('/ticket');
+        }, 1000);
+        return;
+      }
+
+      // 2) Otherwise the existing registration check (unchanged behaviour).
       const result = await checkRegisteredEmail(normalizedEmail);
 
       if (result.exists === true || result.registered === true) {

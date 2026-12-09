@@ -24,12 +24,8 @@ export const TICKET_ONLY_ROUTES = [
 export const isTicketOnlyRoute = (route: string) =>
   (TICKET_ONLY_ROUTES as readonly string[]).includes(route);
 
-// Passenger / trip APIs (WordPress plugin: mission-passengers).
-export const PASSENGERS_NONCE =
-  process.env.EXPO_PUBLIC_PASSENGERS_NONCE || '8010eeebaf';
-
-export const PASSENGERS_URL =
-  `${WP_BASE_URL}/wp-json/mission-passengers/v1/passengers?per_page=500&_wpnonce=${PASSENGERS_NONCE}`;
-
-export const TRIPS_URL =
-  `${WP_BASE_URL}/wp-json/mission-passengers/v1/trips?_wpnonce=${PASSENGERS_NONCE}`;
+// Passenger app API (WordPress plugin: mission-passengers, "App API Key" screen).
+// Read-only. The key is sent in the X-API-Key header, never in the URL.
+export const MP_API_BASE = `${WP_BASE_URL}/wp-json/mission-passengers/v1/app`;
+export const MP_API_KEY =
+  process.env.EXPO_PUBLIC_MP_API_KEY || '6b6e7442b9b8590c56d8bfe15b789084667a1e38';
