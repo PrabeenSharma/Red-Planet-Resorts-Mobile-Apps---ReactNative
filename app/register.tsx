@@ -21,10 +21,10 @@ import {
   EMAIL_REGEX,
   RegistrationPayload,
   submitRegistration,
-  validateNasaId,
 } from '@/services/registration';
 
-import { saveRegistration } from '@/utils/storage';
+import { fetchPassengerByNasaId } from '@/services/passengers';
+import { saveRegistration, saveTripAssignment } from '@/utils/storage';
 
 type Field = keyof RegistrationPayload;
 
@@ -219,39 +219,35 @@ export default function RegisterScreen() {
         );
       }
 
-      // Verify NASA ID only when provided
+      // Verify NASA ID only when provided (against the passenger list)
+      let assignedTrip: { mission: string; slug: string } | null = null;
       if (payload.nasaId) {
-
-        let valid = false;
-
+        let passenger = null;
         try {
-          valid = await validateNasaId(payload.nasaId);
-
+          passenger = await fetchPassengerByNasaId(payload.nasaId);
         } catch (err: any) {
-
           setStatus({
             type: 'error',
             message:
-              err?.message ||
-              'Unable to verify NASA ID. Please try again.',
+              err?.message || 'Unable to verify NASA ID. Please try again.',
           });
-
           return;
         }
 
-        if (!valid) {
-
+        if (!passenger) {
           setErrors((prev) => ({
             ...prev,
             nasaId: 'This NASA ID was not found in our records.',
           }));
-
-          setStatus({
-            type: 'error',
-            message: 'NASA ID could not be verified.',
-          });
-
+          setStatus({ type: 'error', message: 'NASA ID could not be verified.' });
           return;
+        }
+
+        if (passenger.mission) {
+          assignedTrip = {
+            mission: passenger.mission,
+            slug: passenger.mission_slug || '',
+          };
         }
       }
 
@@ -265,6 +261,10 @@ export default function RegisterScreen() {
         ...payload,
         registeredAt: new Date().toISOString(),
       });
+
+      if (assignedTrip) {
+        await saveTripAssignment(assignedTrip);
+      }
 
 
       // Success message

@@ -118,8 +118,7 @@ export default function PassengerScreen() {
       ) : (
         <View style={styles.card}>
           <Text style={styles.msg}>
-            No passenger with this NASA ID was found in {dash(missionCode)}
-            {missionCount ? ` (${missionCount} passengers on this mission)` : ''}.
+            No passenger data was found for your account. Enter your NASA ID to look it up.
           </Text>
           <TextInput
             value={typedId}

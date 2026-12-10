@@ -59,6 +59,16 @@ export async function clearAllScanData(): Promise<void> {
   await Promise.all([clearScannedSlug(), clearNotificationsEnabled()]);
 }
 
+// Logout: wipe everything stored locally (slug, notifications, registration,
+// free access, trip assignment) so the app starts the whole flow from scratch.
+export async function clearAllStorage(): Promise<void> {
+  try {
+    await AsyncStorage.clear();
+  } catch (err) {
+    console.log('Failed to clear storage', err);
+  }
+}
+
 const REGISTRATION_KEY = 'user_registration';
 const FREE_ACCESS_KEY = 'free_access';
 
@@ -112,5 +122,28 @@ export async function getFreeAccess(): Promise<boolean> {
   } catch (err) {
     console.log('Failed to read free access', err);
     return false;
+  }
+}
+
+// Trip (mission) that the logged-in / registered person is assigned to.
+const TRIP_KEY = 'trip_assignment';
+
+export type TripAssignment = { mission: string; slug: string };
+
+export async function saveTripAssignment(data: TripAssignment): Promise<void> {
+  try {
+    await AsyncStorage.setItem(TRIP_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.log('Failed to save trip assignment', err);
+  }
+}
+
+export async function getTripAssignment(): Promise<TripAssignment | null> {
+  try {
+    const value = await AsyncStorage.getItem(TRIP_KEY);
+    return value ? (JSON.parse(value) as TripAssignment) : null;
+  } catch (err) {
+    console.log('Failed to read trip assignment', err);
+    return null;
   }
 }

@@ -20,6 +20,7 @@ import * as Updates from 'expo-updates';
 import passenger from '@/app/dashboard/passenger';
 import {
   clearAllScanData,
+  clearAllStorage,
   getNotificationsEnabled,
   getScannedSlug,
   saveFreeAccess,
@@ -417,6 +418,59 @@ export default function Header() {
     }
   };
 
+  /*
+  |--------------------------------------------------------------------------
+  | LOGOUT
+  |--------------------------------------------------------------------------
+  */
+
+  const handleLogout = async () => {
+
+    setMenuOpen(false);
+
+    try {
+
+      // Remove push token from server (best effort)
+      const slug = await getScannedSlug();
+
+      if (slug) {
+
+        const token = await getExpoPushToken();
+
+        if (token) {
+          await fetch(
+            'https://trip.redplanetresorts.com/wp-json/custom/v1/save-token/',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                slug,
+                token,
+                remove: true,
+              }),
+            }
+          );
+        }
+      }
+
+    } catch (error) {
+      console.log('LOGOUT TOKEN ERROR:', error);
+    }
+
+    try {
+      await Notifications.dismissAllNotificationsAsync();
+    } catch (error) {
+      console.log('LOGOUT NOTIFICATION ERROR:', error);
+    }
+
+    // Clear ALL local storage, then go to the home screen
+    await clearAllStorage();
+
+    router.replace('/');
+  };
+
    const myAccount = async () => {
       await saveFreeAccess(true);
       router.replace('/dashboard/myAccount');
@@ -568,6 +622,27 @@ const commissionYourRover = async () => {
               <Text
                 style={styles.menuItemText}
               >Scan a new ticket
+              </Text>
+
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuItemScan}
+              onPress={handleLogout}
+            >
+
+              <Image
+                source={require('./../assets/images/close.png')}
+                style={{
+                  width: 14,
+                  height: 14,
+                  flexShrink: 0,
+                }}
+              />
+
+              <Text
+                style={styles.menuItemText}
+              >Logout
               </Text>
 
             </TouchableOpacity>

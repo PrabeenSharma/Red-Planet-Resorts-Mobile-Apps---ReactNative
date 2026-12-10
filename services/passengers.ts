@@ -1,9 +1,12 @@
 import { MP_API_BASE, MP_API_KEY, WP_BASE_URL } from '@/constants/config';
+import { getRegistration } from '@/utils/storage';
+import { getTripAssignment } from '@/utils/storage';
 
 // Fields other than mission/dates/status/points only exist if ticked in WP admin
 // (Plugin -> App API Key -> "Information the app can read").
 export type Passenger = {
   mission_name?: string;
+  mission_slug?: string;
   id: number;
   trip_id: number;
   mission: string;
@@ -61,7 +64,9 @@ async function getJson(url: string, auth = false) {
     }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
-      throw new Error(data?.message || `Server error (${res.status})`);
+      const err: any = new Error(data?.message || `Server error (${res.status})`);
+      err.status = res.status;
+      throw err;
     }
     return data;
   } catch (e: any) {
@@ -113,20 +118,20 @@ export async function fetchMissionPassengers(
 
 export const normalizeEmail = (v: string) => (v || '').trim().toLowerCase();
 
-/** Passenger of that mission matching NASA ID (or, if none given, email). */
+/** Find by email first (the logged-in identity), then by NASA ID. */
 export function findPassenger(
   passengers: Passenger[],
-  nasaId: string,
-  email?: string
+  email?: string,
+  nasaId?: string
 ): Passenger | null {
-  const id = normalizeNasaId(nasaId);
-  if (id) {
-    const hit = passengers.find((p) => normalizeNasaId(p.nasa_id) === id);
-    if (hit) return hit;
-  }
   const mail = normalizeEmail(email || '');
   if (mail) {
-    return passengers.find((p) => normalizeEmail(p.email) === mail) || null;
+    const hit = passengers.find((p) => normalizeEmail(p.email) === mail);
+    if (hit) return hit;
+  }
+  const id = normalizeNasaId(nasaId || '');
+  if (id) {
+    return passengers.find((p) => normalizeNasaId(p.nasa_id) === id) || null;
   }
   return null;
 }
@@ -139,6 +144,23 @@ export async function findPassengerByEmail(
   if (!mail) return null;
   const all = await fetchAppPassengers();
   return all.find((p) => normalizeEmail(p.email) === mail) || null;
+}
+
+/** Same as above but prefers the row of a given mission when the person is on several. */
+export async function findPassengerByEmailInMission(
+  email: string,
+  missionCode?: string
+): Promise<Passenger | null> {
+  const mail = normalizeEmail(email);
+  if (!mail) return null;
+  const all = await fetchAppPassengers();
+  const mine = all.filter((p) => normalizeEmail(p.email) === mail);
+  if (!mine.length) return null;
+  const wanted = normalizeMission(missionCode || '');
+  return (
+    (wanted && mine.find((p) => normalizeMission(p.mission) === wanted)) ||
+    mine[0]
+  );
 }
 
 export type AccountUpdateInput = {
@@ -201,4 +223,47 @@ export async function updatePassengerAccount(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** One passenger by NASA ID (cheap single lookup). null = not in the list. */
+export async function fetchPassengerByNasaId(
+  nasaId: string
+): Promise<Passenger | null> {
+  const id = normalizeNasaId(nasaId);
+  if (!id) return null;
+  try {
+    const data = await getJson(
+      `${MP_API_BASE}/passengers/${encodeURIComponent(id)}`,
+      true
+    );
+    return data && !data.code ? (data as Passenger) : null;
+  } catch (e: any) {
+    if (e?.status === 404) return null;
+    throw e;
+  }
+}
+
+/**
+ * Does the scanned ticket belong to the trip this person is assigned to?
+ * - not registered / not in the passenger list / no trip assigned -> allowed
+ *   (nothing to compare against)
+ * - assigned trip differs from the ticket's mission -> not allowed
+ */
+export async function ticketMatchesUser(
+  ticketMissionCode: string
+): Promise<boolean> {
+  const reg = await getRegistration();
+  if (!reg) return true;
+
+  let assigned = (await getTripAssignment())?.mission || '';
+
+  if (!assigned && reg.nasaId) {
+    assigned = (await fetchPassengerByNasaId(reg.nasaId))?.mission || '';
+  }
+  if (!assigned && reg.email) {
+    assigned = (await findPassengerByEmail(reg.email))?.mission || '';
+  }
+  if (!assigned) return true;
+
+  return normalizeMission(assigned) === normalizeMission(ticketMissionCode);
 }

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import Footer from '@/components/Footer';
+import { ticketMatchesUser } from '@/services/passengers';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const QR_API_URL = 'https://api.qrserver.com/v1/read-qr-code/';
@@ -93,6 +94,13 @@ const validateAndNavigate = async (slug: string) => {
 
     if (!page?.acf?.mission_code) {
       alert('Invalid Ticket ❌');
+      return;
+    }
+
+    // The ticket must belong to the trip this person is assigned to.
+    const allowed = await ticketMatchesUser(String(page.acf.mission_code));
+    if (!allowed) {
+      alert('Please scan a valid ticket.');
       return;
     }
 

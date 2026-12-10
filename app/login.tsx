@@ -15,7 +15,7 @@ import {
 
 import { findPassengerByEmail } from '@/services/passengers';
 import { checkRegisteredEmail } from '@/services/registration';
-import { saveRegistration } from '@/utils/storage';
+import { saveRegistration, saveTripAssignment } from '@/utils/storage';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -64,10 +64,22 @@ export default function LoginScreen() {
           discordUsername: passenger.discord_username || '',
           registeredAt: new Date().toISOString(),
         });
+        const tripSlug = passenger.mission_slug || '';
+        if (passenger.mission) {
+          await saveTripAssignment({ mission: passenger.mission, slug: tripSlug });
+        }
         setSuccess(true);
         setMessage('Registration found! Redirecting...');
         redirectTimer.current = setTimeout(() => {
-          router.replace('/ticket');
+          // Assigned trip -> open its dashboard directly (no ticket scan needed).
+          if (tripSlug) {
+            router.replace({
+              pathname: '/notification-settings',
+              params: { slug: tripSlug },
+            });
+          } else {
+            router.replace('/ticket');
+          }
         }, 1000);
         return;
       }

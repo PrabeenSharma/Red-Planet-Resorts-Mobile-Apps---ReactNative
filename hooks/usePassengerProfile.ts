@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import {
   fetchMissionCodeBySlug,
+  findPassengerByEmailInMission,
   fetchMissionPassengers,
   findPassenger,
   Passenger,
@@ -17,9 +18,11 @@ type State = {
 };
 
 /**
- * scanned ticket slug -> mission code -> passengers of that mission
- * -> the one whose nasa_id equals the NASA ID the user entered.
- * Pass `nasaIdOverride` to look up a manually typed ID.
+ * Data of the person who logged in (by email).
+ * - If a ticket was scanned: look in that mission first.
+ * - Otherwise (or if not found there): any mission with that email.
+ * - `nasaIdOverride`: manual lookup by a typed NASA ID.
+ * - `enabled`: set false to skip loading until needed.
  */
 export default function usePassengerProfile(
   slugParam?: string,
@@ -43,23 +46,41 @@ export default function usePassengerProfile(
     (async () => {
       setState((s) => ({ ...s, loading: true, error: null }));
       try {
-        const slug = slugParam || (await getScannedSlug());
-        if (!slug) throw new Error('No ticket scanned yet.');
-
         const reg = await getRegistration();
-        const nasaId = nasaIdOverride || reg?.nasaId || '';
+        const email = reg?.email || '';
+        const slug = slugParam || (await getScannedSlug()) || '';
 
-        const missionCode = await fetchMissionCodeBySlug(slug);
-        const passengers = await fetchMissionPassengers(missionCode);
-        const passenger = findPassenger(passengers, nasaId, reg?.email);
+        let scannedMission: string | null = null;
+        let passenger: Passenger | null = null;
+        let missionCount = 0;
+
+        if (slug) {
+          try {
+            scannedMission = await fetchMissionCodeBySlug(slug);
+            const list = await fetchMissionPassengers(scannedMission);
+            missionCount = list.length;
+            passenger = nasaIdOverride
+              ? findPassenger(list, '', nasaIdOverride)
+              : findPassenger(list, email, reg?.nasaId);
+          } catch (e) {
+            console.log('Mission lookup failed', e);
+          }
+        }
+
+        if (!passenger && email && !nasaIdOverride) {
+          passenger = await findPassengerByEmailInMission(
+            email,
+            scannedMission || undefined
+          );
+        }
 
         if (!active) return;
         setState({
           loading: false,
           error: null,
-          missionCode,
+          missionCode: passenger?.mission || scannedMission,
           passenger,
-          missionCount: passengers.length,
+          missionCount,
         });
       } catch (e: any) {
         if (!active) return;
