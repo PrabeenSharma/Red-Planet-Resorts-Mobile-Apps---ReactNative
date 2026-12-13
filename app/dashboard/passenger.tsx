@@ -80,7 +80,7 @@ export default function PassengerScreen() {
             </Text>
             <Text style={styles.sub}>
               NASA ID: {passenger.nasa_id}
-              {passenger.call_sign ? `  •  ${passenger.call_sign}` : ''}
+              
             </Text>
           </LinearGradient>
 

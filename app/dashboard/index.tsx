@@ -681,14 +681,14 @@ if (loading) {
                   colors={['rgba(24,58,86,0.2)', 'rgba(63,125,139,0.2)', 'rgba(24,58,86,0.2)']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
-                  style={styles.card}
+                  style={styles.card2}
                 >
                   <Text style={styles.name}>
                     {passenger.first_name} {passenger.last_name}
                   </Text>
                   <Text style={styles.sub}>
                     NASA ID: {passenger.nasa_id}
-                    {passenger.call_sign ? `  •  ${passenger.call_sign}` : ''}
+                    
                   </Text>
                 </LinearGradient>
       
@@ -708,7 +708,7 @@ if (loading) {
                   <Row label="Total" value={passenger.total_points} />
                 </View>
       
-                <View style={styles.card}>
+                {/* <View style={styles.card}>
                   <Text style={styles.section}>Profile</Text>
                   <Row label="Email" value={passenger.email} />
                   <Row label="Birthday" value={passenger.birthday} />
@@ -721,7 +721,7 @@ if (loading) {
                   <Row label="Instagram" value={passenger.instagram_handle} />
                   <Row label="Discord" value={passenger.discord_username} />
                   <Row label="NFT minted" value={passenger.nft_minted} />
-                </View>
+                </View> */}
               </>
             ) : (
               <Text>No passenger data found.</Text>
@@ -1010,7 +1010,8 @@ modalButtonText: {
 
 
   mission: { color: '#F6D78B', fontFamily: 'Audiowide_400Regular', fontSize: 22, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 2 },
-  card: { borderWidth: 1, borderColor: '#658187', borderRadius: 10, padding: 18, gap: 10, backgroundColor: 'rgba(12,32,70,0.35)' },
+  card: { borderWidth: 1, borderColor: '#658187', borderRadius: 10, padding: 18, gap: 10, backgroundColor: 'rgba(12,32,70,0.35)', width:'100%', marginBottom: 10 },
+  card2: { borderWidth: 1, borderColor: '#658187', borderRadius: 10, padding: 18, gap: 10, backgroundColor: 'rgba(12,32,70,0.35)', width:'100%', marginBottom: 10, marginTop:20, }, 
   name: { color: '#fff', fontFamily: 'Audiowide_400Regular', fontSize: 22, textAlign: 'center' },
   sub: { color: '#CCF6FF', fontFamily: 'Audiowide_400Regular', fontSize: 12, textAlign: 'center' },
   section: { color: '#00DDF1', fontFamily: 'Audiowide_400Regular', fontSize: 14, textTransform: 'uppercase', marginBottom: 4 },
