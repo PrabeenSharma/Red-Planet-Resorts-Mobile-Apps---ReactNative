@@ -29,3 +29,7 @@ export const isTicketOnlyRoute = (route: string) =>
 export const MP_API_BASE = `${WP_BASE_URL}/wp-json/mission-passengers/v1/app`;
 export const MP_API_KEY =
   process.env.EXPO_PUBLIC_MP_API_KEY || '6b6e7442b9b8590c56d8bfe15b789084667a1e38';
+
+// WordPress email-code (OTP) endpoints (backend/wordpress/rpr-otp.php).
+export const OTP_REQUEST_URL = `${WP_BASE_URL}/wp-json/rpr/v1/otp/request`;
+export const OTP_VERIFY_URL = `${WP_BASE_URL}/wp-json/rpr/v1/otp/verify`;

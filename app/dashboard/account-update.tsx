@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { fetchPassengerByNasaId, Passenger } from '@/services/passengers';
 import {
   EMAIL_REGEX,
   RegistrationPayload,
@@ -21,8 +22,12 @@ import {
 } from '@/services/registration';
 import {
   getRegistration,
+  getScannedSlug,
   Registration,
+  saveFreeAccess,
   saveRegistration,
+  saveScannedSlug,
+  saveTripAssignment,
 } from '@/utils/storage';
 
 type Field = keyof RegistrationPayload;
@@ -66,6 +71,8 @@ export default function AccountUpdateScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>(null);
 
+  const [hasTrip, setHasTrip] = useState(false);
+
   const lastNameRef = useRef<TextInput>(null);
   const callSignRef = useRef<TextInput>(null);
   const cityRef = useRef<TextInput>(null);
@@ -81,7 +88,9 @@ export default function AccountUpdateScreen() {
     (async () => {
       try {
         const saved = await getRegistration();
+        const slug = await getScannedSlug();
         if (!mounted) return;
+        setHasTrip(!!slug);
         if (!saved) {
           setStatus({
             type: 'error',
@@ -144,6 +153,26 @@ export default function AccountUpdateScreen() {
     setSubmitting(true);
     setStatus(null);
     try {
+      // Free user adding a NASA ID: take the profile and trip from that record.
+      let linked: Passenger | null = null;
+      if (!hasTrip && payload.nasaId) {
+        linked = await fetchPassengerByNasaId(payload.nasaId);
+        if (!linked) {
+          setErrors({ nasaId: 'This NASA ID was not found in our records.' });
+          setStatus({ type: 'error', message: 'NASA ID could not be verified.' });
+          return;
+        }
+
+        payload.firstName = linked.first_name || payload.firstName;
+        payload.lastName = linked.last_name || payload.lastName;
+        payload.callSign = linked.call_sign || payload.callSign;
+        payload.city = linked.city || payload.city;
+        payload.state = linked.state || payload.state;
+        payload.country = linked.country || payload.country;
+        payload.instagramHandle = linked.instagram_handle || payload.instagramHandle;
+        payload.discordUsername = linked.discord_username || payload.discordUsername;
+      }
+
       await updateRegistration(
         {
           currentEmail: original.email,
@@ -159,7 +188,23 @@ export default function AccountUpdateScreen() {
       };
       await saveRegistration(updated);
       setOriginal(updated);
-      setStatus({ type: 'success', message: 'Your account details have been updated successfully.' });
+      setValues(payload);
+
+      if (linked?.mission && linked.mission_slug) {
+        const slug = linked.mission_slug;
+        await saveTripAssignment({ mission: linked.mission, slug });
+        await saveScannedSlug(slug);
+        await saveFreeAccess(false);
+        router.replace({ pathname: '/notification-settings', params: { slug } });
+        return;
+      }
+
+      setStatus({
+        type: 'success',
+        message: linked
+          ? 'Profile updated. No trip is assigned to this NASA ID yet.'
+          : 'Your account details have been updated successfully.',
+      });
     } catch (err: any) {
       setStatus({
         type: 'error',
@@ -232,7 +277,8 @@ export default function AccountUpdateScreen() {
             error={errors.nasaId} onChangeText={v => setField('nasaId', v)}
             placeholder="Located on your ticket" autoCapitalize="characters"
             autoCorrect={false} returnKeyType="next"
-            onSubmitEditing={() => instagramRef.current?.focus()} editable={!submitting} readOnly />
+            onSubmitEditing={() => instagramRef.current?.focus()} editable={!submitting}
+            readOnly={hasTrip && !!original?.nasaId} />
           <Text style={styles.hint}>Have a ticket already?{"\n"}Your NASA ID is printed on it!</Text>
           <FormField ref={instagramRef} label="Instagram Handle" value={values.instagramHandle}
             error={errors.instagramHandle} onChangeText={v => setField('instagramHandle', v)}

@@ -1,6 +1,5 @@
 import { MP_API_BASE, MP_API_KEY, WP_BASE_URL } from '@/constants/config';
-import { getRegistration } from '@/utils/storage';
-import { getTripAssignment } from '@/utils/storage';
+import { getRegistration, getTripAssignment } from '@/utils/storage';
 
 // Fields other than mission/dates/status/points only exist if ticked in WP admin
 // (Plugin -> App API Key -> "Information the app can read").
@@ -31,6 +30,7 @@ export type Passenger = {
   instagram_handle: string;
   discord_username: string;
   platform: string;
+  rank: string;
 };
 
 // "Mission 001006", "mission  001006 " -> "001006"
@@ -245,6 +245,7 @@ export async function fetchPassengerByNasaId(
 
 /**
  * Does the scanned ticket belong to the trip this person is assigned to?
+ * - has a NASA ID -> it must be in that mission's passenger list
  * - not registered / not in the passenger list / no trip assigned -> allowed
  *   (nothing to compare against)
  * - assigned trip differs from the ticket's mission -> not allowed
@@ -255,11 +256,15 @@ export async function ticketMatchesUser(
   const reg = await getRegistration();
   if (!reg) return true;
 
+  // With a NASA ID, it must be on the passenger list of the ticket's mission.
+  const nasaId = normalizeNasaId(reg.nasaId);
+  if (nasaId) {
+    const list = await fetchMissionPassengers(ticketMissionCode);
+    return list.some((p) => normalizeNasaId(p.nasa_id) === nasaId);
+  }
+
   let assigned = (await getTripAssignment())?.mission || '';
 
-  if (!assigned && reg.nasaId) {
-    assigned = (await fetchPassengerByNasaId(reg.nasaId))?.mission || '';
-  }
   if (!assigned && reg.email) {
     assigned = (await findPassengerByEmail(reg.email))?.mission || '';
   }

@@ -32,7 +32,7 @@ import {
   View
 } from 'react-native';
 
-import { isTicketOnlyRoute } from '@/constants/config';
+import { BUY_TICKET_URL, isTicketOnlyRoute } from '@/constants/config';
 import useMissionPage from '@/hooks/useMissionPage';
 
 export default function MissionPage() {
@@ -673,9 +673,16 @@ if (loading) {
 
 
 
-       <Text style={styles.mission}>{dash(missionCode)}</Text>
-      
-            {passenger ? (
+       {!isFreeUser && <Text style={styles.mission}>{dash(missionCode)}</Text>}
+
+            {isFreeUser ? (
+              <View style={styles.freeBox}>
+                <Text style={styles.msg}>You are registered as a free user.</Text>
+                <TouchableOpacity onPress={() => Linking.openURL(BUY_TICKET_URL)}>
+                  <Text style={styles.freeLink}>Buy Ticket</Text>
+                </TouchableOpacity>
+              </View>
+            ) : passenger ? (
               <>
                 <LinearGradient
                   colors={['rgba(24,58,86,0.2)', 'rgba(63,125,139,0.2)', 'rgba(24,58,86,0.2)']}
@@ -688,7 +695,6 @@ if (loading) {
                   </Text>
                   <Text style={styles.sub}>
                     NASA ID: {passenger.nasa_id}
-                    
                   </Text>
                 </LinearGradient>
       
@@ -697,8 +703,6 @@ if (loading) {
                   <Row label="Status" value={passenger.trip_status} />
                   <Row label="Launch" value={passenger.launch_date} />
                   <Row label="Return" value={passenger.return_date} />
-                  <Row label="Tier" value={passenger.tier} />
-                  <Row label="Gift ticket" value={passenger.gift_ticket} />
                 </View>
       
                 <View style={styles.card}>
@@ -706,6 +710,7 @@ if (loading) {
                   <Row label="Earned" value={passenger.points_earned} />
                   <Row label="Adjustment" value={passenger.adjustment} />
                   <Row label="Total" value={passenger.total_points} />
+                  <Row label="Rank" value={passenger.rank} />
                 </View>
       
                 {/* <View style={styles.card}>
@@ -866,6 +871,8 @@ const styles = StyleSheet.create({
   optionText: {  fontFamily: 'Audiowide_400Regular',  fontSize: 12,  textTransform: 'uppercase',  color: '#fff',},
   modalOverlay: {  flex: 1,  backgroundColor: 'rgba(0,0,0,0.6)',  justifyContent: 'center',  alignItems: 'center',
   },
+  freeBox: { alignItems: 'center', gap: 20, paddingTop: 36, paddingBottom: 12 },
+  freeLink: { color: '#00DDF1', fontFamily: 'Audiowide_400Regular', fontSize: 14, textTransform: 'uppercase', textDecorationLine: 'underline' },
   modalBox: {  width: '85%',  maxHeight: '80%', backgroundColor: '#fff',  padding: 20,  borderRadius: 12,  elevation: 5,},
   closeBtn: { backgroundColor: '#004F99', padding: 10, borderRadius: 8, alignItems: 'center',  position:'absolute', top:10, right:10,},
   row: {  flexDirection: 'row', justifyContent: 'space-between',  marginBottom: 12, },
