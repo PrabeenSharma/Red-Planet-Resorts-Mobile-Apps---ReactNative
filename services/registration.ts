@@ -21,6 +21,7 @@ export type RegistrationPayload = {
   nasaId: string;
   instagramHandle: string;
   discordUsername: string;
+  birthDate?: string;
 };
 
 export type EmailCheckResponse = {
@@ -365,20 +366,25 @@ export async function updateRegistration(
   payload: RegistrationPayload
 ): Promise<ApiResponse> {
   // 1) Passenger table (Mission Passengers plugin) - the source of the login data.
-  const status = await updatePassengerAccount({
-    currentEmail: current?.currentEmail || '',
-    currentNasaId: current?.currentNasaId || '',
-    firstName: (payload.firstName || '').trim(),
-    lastName: (payload.lastName || '').trim(),
-    callSign: (payload.callSign || '').trim(),
-    city: (payload.city || '').trim(),
-    state: (payload.state || '').trim(),
-    country: (payload.country || '').trim(),
-    email: payload.email || '',
-    nasaId: payload.nasaId || '',
-    instagramHandle: (payload.instagramHandle || '').trim().replace(/^@/, ''),
-    discordUsername: (payload.discordUsername || '').trim(),
-  });
+  // A free user has no NASA ID yet, so there is no passenger row to update
+  // (the plugin rejects an empty current_nasa_id).
+  const status = current?.currentNasaId
+    ? await updatePassengerAccount({
+      currentEmail: current?.currentEmail || '',
+      currentNasaId: current?.currentNasaId || '',
+      firstName: (payload.firstName || '').trim(),
+      lastName: (payload.lastName || '').trim(),
+      callSign: (payload.callSign || '').trim(),
+      city: (payload.city || '').trim(),
+      state: (payload.state || '').trim(),
+      country: (payload.country || '').trim(),
+      email: payload.email || '',
+      nasaId: payload.nasaId || '',
+      instagramHandle: (payload.instagramHandle || '').trim().replace(/^@/, ''),
+      discordUsername: (payload.discordUsername || '').trim(),
+      birthDate: payload.birthDate || '',
+    })
+    : 'not_found';
   if (status === 'ok') return { success: true };
 
   // 2) Not a passenger-table user: keep the existing registration update.
@@ -397,6 +403,7 @@ export async function updateRegistration(
     nasa_id: (payload.nasaId || '').trim().toUpperCase(),
     instagram_handle: (payload.instagramHandle || '').trim().replace(/^@/, ''),
     discord_username: (payload.discordUsername || '').trim(),
+    birthday: payload.birthDate || '',
     platform: 'app',
   };
 

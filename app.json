@@ -7,46 +7,37 @@
     "icon": "./assets/images/icon.png",
     "scheme": "redplanetresorts",
     "userInterfaceStyle": "automatic",
-
     "ios": {
-       "googleServicesFile": "./GoogleService-Info.plist",
+      "googleServicesFile": "./GoogleService-Info.plist",
       "supportsTablet": true,
       "bundleIdentifier": "com.redplanetresorts.redplanetresorts",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Red Planet Resorts uses your camera to scan ticket QR codes for entry verification and booking validation.",
-        "NSPhotoLibraryUsageDescription": "This app uses your photo library so you can upload QR Code image, trip photos and share resort experiences.",
+        "NSPhotoLibraryUsageDescription": "This app uses your photo library so you can upload QR Code image, trip photos and share resort experiences."
       }
-      
     },
-
     "android": {
       "googleServicesFile": "./google-services.json",
-
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "package": "com.redplanetresorts.redplanetresorts",
-
       "permissions": [
         "NOTIFICATIONS"
       ]
     },
-
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-
     "plugins": [
       "expo-router",
       "./plugins/withOptionalHardwareFeatures",
-
       [
         "expo-splash-screen",
         {
@@ -54,39 +45,33 @@
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
-
           "dark": {
             "backgroundColor": "#000000"
           }
         }
       ],
-
       "expo-font",
       "expo-image",
       "expo-web-browser",
-
       [
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
           "color": "#ff0000"
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
-
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-
     "extra": {
       "router": {},
-
       "eas": {
         "projectId": "04cfa4ab-7aff-4884-bf4e-8cdac57c4a0f"
       }
     },
-
     "owner": "virginworkzteam"
   }
 }

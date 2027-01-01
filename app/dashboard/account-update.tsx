@@ -14,7 +14,8 @@ import {
   View,
 } from 'react-native';
 
-import { fetchPassengerByNasaId, Passenger } from '@/services/passengers';
+import { claimNasaId, fetchPassengerByNasaId, Passenger } from '@/services/passengers';
+import DateField from '@/components/DateField';
 import {
   EMAIL_REGEX,
   RegistrationPayload,
@@ -44,6 +45,17 @@ function validate(values: RegistrationPayload): Errors {
   if (!values.country.trim()) errors.country = 'Country is required.';
   if (!values.email.trim()) errors.email = 'Email address is required.';
   else if (!EMAIL_REGEX.test(values.email.trim())) errors.email = 'Please enter a valid email address.';
+  const dob = (values.birthDate || '').trim();
+  if (dob) {
+    const date = new Date(`${dob}T00:00:00Z`);
+    const real =
+      /^\d{4}-\d{2}-\d{2}$/.test(dob) &&
+      !Number.isNaN(date.getTime()) &&
+      date.toISOString().startsWith(dob);
+    if (!real || date.getTime() > Date.now() || dob < '1900-01-01') {
+      errors.birthDate = 'Enter a valid date as YYYY-MM-DD.';
+    }
+  }
   return errors;
 }
 
@@ -58,6 +70,7 @@ const EMPTY_VALUES: RegistrationPayload = {
   nasaId: '',
   instagramHandle: '',
   discordUsername: '',
+  birthDate: '',
 };
 
 
@@ -110,6 +123,7 @@ export default function AccountUpdateScreen() {
           nasaId: saved.nasaId || '',
           instagramHandle: saved.instagramHandle || '',
           discordUsername: saved.discordUsername || '',
+          birthDate: saved.birthDate || '',
         });
       } catch (err) {
         console.log('Account details load error:', err);
@@ -141,6 +155,7 @@ export default function AccountUpdateScreen() {
       nasaId: values.nasaId.trim().toUpperCase(),
       instagramHandle: values.instagramHandle.trim().replace(/^@/, ''),
       discordUsername: values.discordUsername.trim(),
+      birthDate: (values.birthDate || '').trim(),
     };
 
     const validationErrors = validate(payload);
@@ -156,6 +171,20 @@ export default function AccountUpdateScreen() {
       // Free user adding a NASA ID: take the profile and trip from that record.
       let linked: Passenger | null = null;
       if (!hasTrip && payload.nasaId) {
+        // Server checks the ID exists and is free, then assigns it to this email.
+        await claimNasaId({
+          email: original.email,
+          nasa_id: payload.nasaId,
+          first_name: payload.firstName,
+          last_name: payload.lastName,
+          call_sign: payload.callSign,
+          city: payload.city,
+          state: payload.state,
+          country: payload.country,
+          instagram_handle: payload.instagramHandle,
+          discord_username: payload.discordUsername,
+          birthday: payload.birthDate || '',
+        });
         linked = await fetchPassengerByNasaId(payload.nasaId);
         if (!linked) {
           setErrors({ nasaId: 'This NASA ID was not found in our records.' });
@@ -171,16 +200,25 @@ export default function AccountUpdateScreen() {
         payload.country = linked.country || payload.country;
         payload.instagramHandle = linked.instagram_handle || payload.instagramHandle;
         payload.discordUsername = linked.discord_username || payload.discordUsername;
+        if (linked.birthday && linked.birthday !== '0000-00-00') {
+          payload.birthDate = linked.birthday;
+        }
       }
 
-      await updateRegistration(
-        {
-          currentEmail: original.email,
-          currentCallSign: original.callSign,
-          currentNasaId: original.nasaId || '',
-        },
-        payload
-      );
+      try {
+        await updateRegistration(
+          {
+            currentEmail: original.email,
+            currentCallSign: original.callSign,
+            currentNasaId: original.nasaId || '',
+          },
+          payload
+        );
+      } catch (e) {
+        // Once the NASA ID is assigned the passenger record is already saved.
+        if (!linked) throw e;
+        console.log('Registration copy not updated', e);
+      }
 
       const updated: Registration = {
         ...payload,
@@ -280,6 +318,9 @@ export default function AccountUpdateScreen() {
             onSubmitEditing={() => instagramRef.current?.focus()} editable={!submitting}
             readOnly={hasTrip && !!original?.nasaId} />
           <Text style={styles.hint}>Have a ticket already?{"\n"}Your NASA ID is printed on it!</Text>
+          <DateField label="Date of Birth" value={values.birthDate || ''}
+            error={errors.birthDate} onChange={v => setField('birthDate', v)}
+            editable={!submitting} />
           <FormField ref={instagramRef} label="Instagram Handle" value={values.instagramHandle}
             error={errors.instagramHandle} onChangeText={v => setField('instagramHandle', v)}
             placeholder="yourusername" autoCapitalize="none" autoCorrect={false}

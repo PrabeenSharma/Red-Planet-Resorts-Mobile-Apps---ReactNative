@@ -83,6 +83,7 @@ export type Registration = {
   nasaId: string;
   instagramHandle: string;
   discordUsername: string;
+  birthDate?: string;
   registeredAt?: string;
 };
 

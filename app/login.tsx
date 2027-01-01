@@ -15,7 +15,11 @@ import {
 
 import { findPassengerByEmail } from '@/services/passengers';
 import { checkRegisteredEmail } from '@/services/registration';
-import { saveRegistration, saveTripAssignment } from '@/utils/storage';
+import {
+  getRegistration,
+  saveRegistration,
+  saveTripAssignment,
+} from '@/utils/storage';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -62,6 +66,10 @@ export default function LoginScreen() {
           nasaId: (passenger.nasa_id || '').toUpperCase(),
           instagramHandle: passenger.instagram_handle || '',
           discordUsername: passenger.discord_username || '',
+          birthDate:
+            passenger.birthday && passenger.birthday !== '0000-00-00'
+              ? passenger.birthday
+              : '',
           registeredAt: new Date().toISOString(),
         });
         const tripSlug = passenger.mission_slug || '';
@@ -90,6 +98,23 @@ export default function LoginScreen() {
       if (result.exists === true || result.registered === true) {
         setSuccess(true);
         setMessage('Registration found! Redirecting...');
+
+        // Keep at least the email, so a free user can still add a NASA ID later.
+        if ((await getRegistration())?.email !== normalizedEmail) {
+          await saveRegistration({
+            firstName: '',
+            lastName: '',
+            callSign: '',
+            city: '',
+            state: '',
+            country: '',
+            email: normalizedEmail,
+            nasaId: '',
+            instagramHandle: '',
+            discordUsername: '',
+            registeredAt: new Date().toISOString(),
+          });
+        }
 
         redirectTimer.current = setTimeout(() => {
           router.replace('/ticket');

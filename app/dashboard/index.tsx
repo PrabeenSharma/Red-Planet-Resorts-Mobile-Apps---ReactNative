@@ -15,6 +15,7 @@ import SpaceNews from '../../components/SpaceNews';
 import SubmitStoryModal from '../../components/SubmitYoursForm';
 
 import usePassengerProfile from '@/hooks/usePassengerProfile';
+import { useRank } from '@/hooks/useRank';
 
 import { useState } from 'react';
 
@@ -145,6 +146,7 @@ const handleRefer = async () => {
 
   const {  error, missionCode, passenger, missionCount, reload } =
     usePassengerProfile(slug, lookupId);
+  const rank = useRank(passenger, registryModalVisible);
 
 if (loading) {
   return (
@@ -695,6 +697,7 @@ if (loading) {
                   </Text>
                   <Text style={styles.sub}>
                     NASA ID: {passenger.nasa_id}
+                    
                   </Text>
                 </LinearGradient>
       
@@ -703,6 +706,8 @@ if (loading) {
                   <Row label="Status" value={passenger.trip_status} />
                   <Row label="Launch" value={passenger.launch_date} />
                   <Row label="Return" value={passenger.return_date} />
+                  <Row label="Tier" value={passenger.tier} />
+                  <Row label="Gift ticket" value={passenger.gift_ticket} />
                 </View>
       
                 <View style={styles.card}>
@@ -710,7 +715,7 @@ if (loading) {
                   <Row label="Earned" value={passenger.points_earned} />
                   <Row label="Adjustment" value={passenger.adjustment} />
                   <Row label="Total" value={passenger.total_points} />
-                  <Row label="Rank" value={passenger.rank} />
+                  <Row label="Rank" value={rank} />
                 </View>
       
                 {/* <View style={styles.card}>

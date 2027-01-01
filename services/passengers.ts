@@ -1,5 +1,6 @@
 import { MP_API_BASE, MP_API_KEY, WP_BASE_URL } from '@/constants/config';
-import { getRegistration, getTripAssignment } from '@/utils/storage';
+import { getRegistration } from '@/utils/storage';
+import { getTripAssignment } from '@/utils/storage';
 
 // Fields other than mission/dates/status/points only exist if ticked in WP admin
 // (Plugin -> App API Key -> "Information the app can read").
@@ -30,7 +31,6 @@ export type Passenger = {
   instagram_handle: string;
   discord_username: string;
   platform: string;
-  rank: string;
 };
 
 // "Mission 001006", "mission  001006 " -> "001006"
@@ -176,6 +176,7 @@ export type AccountUpdateInput = {
   nasaId: string;
   instagramHandle: string;
   discordUsername: string;
+  birthDate?: string;
 };
 
 /**
@@ -209,6 +210,7 @@ export async function updatePassengerAccount(
         nasa_id: input.nasaId.trim().toUpperCase(),
         instagram_handle: input.instagramHandle,
         discord_username: input.discordUsername,
+        birthday: input.birthDate || '',
       }),
       signal: controller.signal,
     });
@@ -271,4 +273,36 @@ export async function ticketMatchesUser(
   if (!assigned) return true;
 
   return normalizeMission(assigned) === normalizeMission(ticketMissionCode);
+}
+
+/** Rank by total points among all passengers. Same points = same rank. */
+export async function fetchPassengerRank(me: Passenger) {
+  // One person can have several rows (one per trip): add their points together.
+  const key = (p: Passenger) =>
+    normalizeNasaId(p.nasa_id) || normalizeEmail(p.email) || String(p.id);
+  const points = new Map<string, number>();
+  for (const p of await fetchAppPassengers()) {
+    points.set(key(p), (points.get(key(p)) || 0) + (Number(p.total_points) || 0));
+  }
+  const mine = points.get(key(me));
+  if (mine === undefined) return null;
+  const higher = [...points.values()].filter((v) => v > mine).length;
+  return { rank: higher + 1, total: points.size };
+}
+
+/** Assigns an unused NASA ID to this email. Throws if unknown or already taken. */
+export async function claimNasaId(details: Record<string, string>): Promise<void> {
+  const res = await fetch(`${MP_API_BASE}/claim-nasa`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${MP_API_KEY}`,
+    },
+    body: JSON.stringify(details),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.message || `Server error (${res.status}).`);
+  }
 }
